@@ -1,0 +1,29 @@
+version: "1.0"
+
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: assignment1_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../../:/app:rw
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: assignment1_app
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    volumes:
+      - ../../:/app:rw
+    environment:
+      - FASTAPI_URL=http://api:8000/predict
+      - PYTHONUNBUFFERED=1
