@@ -2,37 +2,38 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import root_mean_squared_error, r2_score
 import skops.io as sio
+import mlflow
 
-TRAIN_DATA_PATH = "data/train.csv"
-TEST_DATA_PATH = "data/test.csv"
+TRAIN_DATA_PATH = "data/processed/train.csv"
+TEST_DATA_PATH = "data/processed/test.csv"
 MODEL_PATH = "models/model.skops"
 
-def train() -> RandomForestRegressor:
+def train_and_save() -> None:
     train_df = pd.read_csv(TRAIN_DATA_PATH)
+    test_df = pd.read_csv(TEST_DATA_PATH)
 
     X_train = train_df.drop(['charges'], axis=1)
     y_train = train_df['charges']
-
-    model = GradientBoostingRegressor(n_estimators=80)
-
-    model.fit(X_train, y_train)
-
-    return model
-
-def test(model: RandomForestRegressor):
-    test_df = pd.read_csv(TEST_DATA_PATH)
-
     X_test = test_df.drop(['charges'], axis=1)
     y_test = test_df['charges']
 
-    y_pred = model.predict(X_test)
+    model = GradientBoostingRegressor(n_estimators=80)
 
-    mse = root_mean_squared_error(y_test, y_pred)
-    r2 = r2_score(y_test, y_pred)
+    mlflow.set_experiment("model_training")
+    with mlflow.start_run():
+        model.fit(X_train, y_train)
+        preds = model.predict(X_test)
+        rmse = root_mean_squared_error(y_test, preds)
+        r2 = r2_score(y_test, preds)
+        input_example = X_test.iloc[:5].to_numpy()
+        mlflow.log_metrics({
+            "rmse": rmse,
+            "r2-score": r2
+        })
+        mlflow.sklearn.log_model(model, name="gradient boosting regressor", input_example=input_example)
 
-    print(f"Root mean squared error: {mse} | R2 score: {r2}")
+    sio.dump(model, MODEL_PATH)
+    print(f"Model saved to {MODEL_PATH}, rmse={rmse:.3f}, r2-score={r2:.3f}")
 
 if __name__ == "__main__":
-    model = train()
-    test(model)
-    sio.dump(model, MODEL_PATH)
+    train_and_save()

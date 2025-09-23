@@ -1,0 +1,16 @@
+__pycache__/
+
+.venv/
+venv/
+
+mlruns/
+
+logs/
+*.log
+airflow.db
+.airflow/
+airflow.cfg
+*.db
+
+.vscode/
+.DS_Store

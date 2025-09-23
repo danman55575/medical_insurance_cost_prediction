@@ -1,9 +1,9 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-RAW_DATA_PATH = "data/raw.csv"
-TRAIN_DATA_PATH = "data/train.csv"
-TEST_DATA_PATH = "data/test.csv"
+RAW_DATA_PATH = "data/raw/raw.csv"
+TRAIN_DATA_PATH = "data/processed/train.csv"
+TEST_DATA_PATH = "data/processed/test.csv"
 
 def preprocess_and_split():
     df = pd.read_csv(RAW_DATA_PATH)
